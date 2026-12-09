@@ -10,12 +10,15 @@ import logger from './utils/logger.js';
 
 const server = http.createServer(app);
 
-const clientOrigin = process.env.CLIENT_URL || 'http://localhost:5173';
+const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
+  .split(',')
+  .map((origin) => origin.trim().replace(/\/+$/, ''))
+  .filter(Boolean);
 
-// Socket.IO setup with CORS for credentials (HttpOnly cookies)
+// Socket.IO setup with CORS for credentials (HttpOnly cookies + Bearer auth)
 const io = new Server(server, {
   cors: {
-    origin: clientOrigin,
+    origin: allowedOrigins,
     credentials: true,
   },
 });

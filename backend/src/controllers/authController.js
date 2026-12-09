@@ -27,7 +27,7 @@ export const register = async (req, res, next) => {
       department: department || 'General',
     });
 
-    sendTokenCookie(res, user._id);
+    const token = sendTokenCookie(res, user._id);
 
     logActivity('User registered', {
       action: 'USER_REGISTER',
@@ -37,6 +37,7 @@ export const register = async (req, res, next) => {
     });
 
     res.status(201).json({
+      token,
       user: {
         _id: user._id,
         name: user.name,
@@ -73,7 +74,7 @@ export const login = async (req, res, next) => {
       return res.status(401).json({ message: 'Invalid email or password.' });
     }
 
-    sendTokenCookie(res, user._id);
+    const token = sendTokenCookie(res, user._id);
 
     logActivity('User logged in', {
       action: 'USER_LOGIN',
@@ -82,6 +83,7 @@ export const login = async (req, res, next) => {
     });
 
     res.status(200).json({
+      token,
       user: {
         _id: user._id,
         name: user.name,

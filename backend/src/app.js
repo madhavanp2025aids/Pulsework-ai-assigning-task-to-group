@@ -16,13 +16,19 @@ import chatRoutes from './routes/chatRoutes.js';
 
 const app = express();
 
-const clientOrigin = process.env.CLIENT_URL || 'http://localhost:5173';
+// Trust reverse proxy (Render, Vercel, Nginx) for rate limiting & secure cookies
+app.set('trust proxy', 1);
+
+const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
+  .split(',')
+  .map((origin) => origin.trim().replace(/\/+$/, ''))
+  .filter(Boolean);
 
 // Security & core middleware
 app.use(helmet());
 app.use(
   cors({
-    origin: clientOrigin,
+    origin: allowedOrigins,
     credentials: true,
   })
 );

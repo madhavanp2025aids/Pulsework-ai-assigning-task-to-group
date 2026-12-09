@@ -2,11 +2,15 @@ import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
 
 /**
- * Protect routes by verifying the JWT stored in the HttpOnly cookie.
+ * Protect routes by verifying the JWT from either the HttpOnly cookie
+ * or the Authorization: Bearer <token> header (for cross-origin deployments).
  */
 export const protect = async (req, res, next) => {
   try {
-    const token = req.cookies?.token;
+    const authHeader = req.headers.authorization;
+    const bearerToken =
+      authHeader && authHeader.startsWith('Bearer ') ? authHeader.split(' ')[1] : null;
+    const token = req.cookies?.token || bearerToken;
 
     if (!token) {
       return res.status(401).json({ message: 'Not authorized. Please log in.' });

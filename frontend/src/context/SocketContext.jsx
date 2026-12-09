@@ -40,8 +40,10 @@ export const SocketProvider = ({ children }) => {
     fetchNotificationsAndFeed();
 
     const socketUrl = import.meta.env.VITE_SOCKET_URL || 'http://localhost:5000';
+    const token = localStorage.getItem('token');
     const newSocket = io(socketUrl, {
       withCredentials: true,
+      auth: token ? { token } : undefined,
     });
 
     newSocket.on('users:online', (userIds) => {

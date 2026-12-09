@@ -25,10 +25,11 @@ const parseCookie = (cookieHeader, name) => {
  * Initialize Socket.IO authentication and real-time event handlers.
  */
 export const initSocket = (io) => {
-  // Authenticate every socket connection using the HttpOnly JWT cookie
+  // Authenticate every socket connection using auth.token or HttpOnly JWT cookie
   io.use(async (socket, next) => {
     try {
-      const token = parseCookie(socket.handshake.headers.cookie, 'token');
+      const token =
+        socket.handshake.auth?.token || parseCookie(socket.handshake.headers.cookie, 'token');
       if (!token) {
         return next(new Error('Authentication required'));
       }

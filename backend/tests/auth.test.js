@@ -108,13 +108,14 @@ describe('Auth API (/api/auth)', () => {
     });
 
     expect(res.status).toBe(200);
+    expect(res.body.token).toBeDefined();
     expect(res.body.user.email).toBe('admin@pulseworks.ai');
     expect(res.headers['set-cookie']).toEqual(
       expect.arrayContaining([expect.stringMatching(/^token=/)])
     );
   });
 
-  it('GET /api/auth/me returns 401 without cookie and 200 with valid cookie', async () => {
+  it('GET /api/auth/me returns 401 without cookie and 200 with valid cookie or Bearer token', async () => {
     const unauthRes = await request(app).get('/api/auth/me');
     expect(unauthRes.status).toBe(401);
 
@@ -127,12 +128,20 @@ describe('Auth API (/api/auth)', () => {
     };
     mockUserModel.findById.mockReturnValue(mockQuery(activeUser));
 
-    const authRes = await request(app)
+    const cookieRes = await request(app)
       .get('/api/auth/me')
       .set('Cookie', authCookie('user-1'));
 
-    expect(authRes.status).toBe(200);
-    expect(authRes.body.user._id).toBe('user-1');
+    expect(cookieRes.status).toBe(200);
+    expect(cookieRes.body.user._id).toBe('user-1');
+
+    const token = authCookie('user-1').replace(/^token=/, '');
+    const bearerRes = await request(app)
+      .get('/api/auth/me')
+      .set('Authorization', `Bearer ${token}`);
+
+    expect(bearerRes.status).toBe(200);
+    expect(bearerRes.body.user._id).toBe('user-1');
   });
 
   it('POST /api/auth/logout clears the token cookie', async () => {
