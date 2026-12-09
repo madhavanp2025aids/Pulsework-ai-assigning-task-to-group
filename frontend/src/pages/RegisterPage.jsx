@@ -28,7 +28,7 @@ export default function RegisterPage() {
       await register(form);
       navigate('/dashboard');
     } catch (err) {
-      setError(err.response?.data?.message || 'Registration failed');
+      setError(err.response?.data?.message || err.message || 'Registration failed');
     } finally {
       setSubmitting(false);
     }
